@@ -130,10 +130,13 @@ function rooms(){const Y=window.YH||{};
  const sh=$('shelf');if(sh){const draw=q=>{const L=(Y.works||[]).filter(w=>(w.title+w.sub).toLowerCase().includes(q.toLowerCase()));
   sh.innerHTML=L.map((w,i)=>w.open||w.bible?`<button class="book${w.cover?' has-cover':''}" data-w="${i}" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}" aria-label="Open ${w.title}">${w.cover?`<img src="${w.cover}" alt="${w.title}, ${w.sub}">`:`<b>${w.title}</b><small>${w.sub}</small>`}</button>`:`<div class="book" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}"><b>${w.title}</b><small>${w.sub}</small></div>`).join('')||'<p>No works match.</p>';
   sh.querySelectorAll('button.book').forEach(b=>b.onclick=()=>{const w=L[b.dataset.w];openBible(w.open||'genesis/1')})};draw('');$('search').oninput=e=>draw(e.target.value);if(/^#bible/.test(location.hash))openBible(location.hash.slice(7))}
- const fb=$('father-body');if(fb&&!fb.dataset.on){fb.dataset.on=1;(async()=>{let L=[];try{L=JSON.parse(await getText('fathers/index.json'))}catch{}
-  if(!L.length)return;const n=new Date();let i=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)%L.length;
-  const show=async()=>{try{fb.innerHTML=await getText('fathers/'+L[i].file)}catch{fb.innerHTML='<p class="soon">This reading could not be loaded.</p>'}};
-  await show();const bt=$('father-next');if(bt)bt.onclick=()=>{i=(i+1)%L.length;show()}})()}
+ const fb=$('father-body');if(fb&&!fb.dataset.on){fb.dataset.on=1;(async()=>{let L=[],why='';
+  try{L=JSON.parse(await getText('fathers/index.json'))}catch{why='The file fathers/index.json was not found. Upload the fathers folder next to chapel.html.'}
+  if(!why&&!L.length)why='fathers/index.json is empty. Run tools/build_fathers.py again and check it reports readings written.';
+  if(why){fb.innerHTML='<p class="soon">'+why+'</p>';const bt=$('father-next');if(bt)bt.hidden=true;return}
+  const n=new Date();let i=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)%L.length;
+  const show=async()=>{try{fb.innerHTML=await getText('fathers/'+L[i].file)}catch{fb.innerHTML='<p class="soon">The file fathers/'+L[i].file+' could not be loaded.</p>'}};
+  await show();const bt=$('father-next');if(bt){bt.hidden=L.length<2;bt.onclick=()=>{i=(i+1)%L.length;show()}}})()}
  const rd=$('reading');if(rd&&Y.readings){const n=new Date(),dy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),r=Y.readings[dy%Y.readings.length];rd.innerHTML=`<h3>${r.ref}</h3><p>${r.text}</p>`;if(r.passages)loadPassages(r.passages,rd,null,true)}
 }
 
