@@ -144,3 +144,4 @@ dialog .passage small{display:block;opacity:.7}
 body[data-ribbon="top"] .ctl{top:3.7rem}body[data-ribbon="top"] #m-note{top:7rem}body[data-ribbon="top"] main{padding-top:4.8rem}
 .father h3{margin:.2rem 0}.father .by{font-style:italic;margin:0 0 .8rem}.father h4{color:var(--gold);margin:1.1rem 0 .3rem;font-size:1.1rem}.father p{text-align:left;max-width:none;margin:.2rem 0 .8rem;line-height:1.7}.father .credit{font-size:.9rem;opacity:.8;border-top:1px solid #c9a24b55;padding-top:.6rem;margin-top:1.2rem}
 #father-body .soon{text-align:center}
+#fathersview{max-width:46rem;margin:1.5rem auto 0}.flist{margin:.4rem 0 1rem}.flist .hit.on{background:#c9a24b33}#f-text{font-size:1.2rem}

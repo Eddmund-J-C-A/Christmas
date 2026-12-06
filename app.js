@@ -128,8 +128,8 @@ function rooms(){const Y=window.YH||{};
   r.querySelector('[data-p]').onclick=()=>playNow(id);
   r.querySelector('[data-h]').onclick=e=>{store.set('yh-hill',id);e.target.textContent='Set for Quiet Hill ✓'};tl.append(r)})}
  const sh=$('shelf');if(sh){const draw=q=>{const L=(Y.works||[]).filter(w=>(w.title+w.sub).toLowerCase().includes(q.toLowerCase()));
-  sh.innerHTML=L.map((w,i)=>w.open||w.bible?`<button class="book${w.cover?' has-cover':''}" data-w="${i}" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}" aria-label="Open ${w.title}">${w.cover?`<img src="${w.cover}" alt="${w.title}, ${w.sub}">`:`<b>${w.title}</b><small>${w.sub}</small>`}</button>`:`<div class="book" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}"><b>${w.title}</b><small>${w.sub}</small></div>`).join('')||'<p>No works match.</p>';
-  sh.querySelectorAll('button.book').forEach(b=>b.onclick=()=>{const w=L[b.dataset.w];openBible(w.open||'genesis/1')})};draw('');$('search').oninput=e=>draw(e.target.value);if(/^#bible/.test(location.hash))openBible(location.hash.slice(7))}
+  sh.innerHTML=L.map((w,i)=>w.open||w.bible||w.fathers?`<button class="book${w.cover?' has-cover':''}" data-w="${i}" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}" aria-label="Open ${w.title}">${w.cover?`<img src="${w.cover}" alt="${w.title}, ${w.sub}">`:`<b>${w.title}</b><small>${w.sub}</small>`}</button>`:`<div class="book" style="background:linear-gradient(90deg,#0004,transparent 30%),${w.color}"><b>${w.title}</b><small>${w.sub}</small></div>`).join('')||'<p>No works match.</p>';
+  sh.querySelectorAll('button.book').forEach(b=>b.onclick=()=>{const w=L[b.dataset.w];w.fathers?openFathers():openBible(w.open||'genesis/1')})};draw('');$('search').oninput=e=>draw(e.target.value);if(/^#bible/.test(location.hash))openBible(location.hash.slice(7));if(/^#fathers/.test(location.hash))openFathers(location.hash.slice(9))}
  const fb=$('father-body');if(fb&&!fb.dataset.on){fb.dataset.on=1;(async()=>{let L=[],why='';
   try{L=JSON.parse(await getText('fathers/index.json'))}catch{why='The file fathers/index.json was not found. Upload the fathers folder next to chapel.html.'}
   if(!why&&!L.length)why='fathers/index.json is empty. Run tools/build_fathers.py again and check it reports readings written.';
@@ -213,3 +213,22 @@ async function openBible(spec){const R=$('reader');if(!R)return;
    res.innerHTML=hits.length?`<p class="soon">${hits.length>=150?'First 150 verses':hits.length+' verse'+(hits.length>1?'s':'')} found:</p>`+hits.map((x,i)=>`<button class="hit" data-i="${i}"><b>${x.b.name} ${x.c}:${x.v}</b> ${x.t.replace(/&amp;/g,'&')}</button>`).join(''):'<p class="soon">No verses found.</p>';
    res.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{const x=hits[b.dataset.i];showChapter(x.b.slug,x.c,x.v)})}}
  const p=(spec||'genesis/1').split('/');R.hidden=false;$('shelfpanel').hidden=true;showChapter(p[0],+p[1]||1,+p[2]||0)}
+
+
+/* ---------- Fathers library in the Scriptorium (fathers/*.html) ---------- */
+let FL=null;
+async function openFathers(id){const P=$('fathersview');if(!P)return;$('shelfpanel').hidden=true;$('reader').hidden=true;P.hidden=false;
+ if(!FL){try{FL=JSON.parse(await getText('fathers/index.json'))}catch{FL=null}}
+ if(!P.dataset.on){P.dataset.on=1;
+  $('f-back').onclick=()=>{P.hidden=true;$('shelfpanel').hidden=false;try{history.replaceState(null,'',location.pathname)}catch{}};
+  $('f-find').onkeydown=async e=>{if(e.key!=='Enter'||!FL)return;const terms=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length)return;const res=$('f-res'),hits=[];
+   for(let i=0;i<FL.length;i++){res.innerHTML='<p class="soon">Searching…</p>';let h='';try{h=await getText('fathers/'+FL[i].file)}catch{continue}
+    for(const m of h.matchAll(/<p>(.*?)<\/p>/gs)){const t=m[1].replace(/<[^>]+>/g,'');if(terms.every(x=>t.toLowerCase().includes(x)))hits.push({i,t})}}
+   res.innerHTML=hits.length?`<p class="soon">${hits.length} passage${hits.length>1?'s':''} found:</p>`+hits.slice(0,60).map((x,k)=>`<button class="hit" data-i="${x.i}"><b>${FL[x.i].author}, ${FL[x.i].title}</b><br>${x.t.slice(0,220)}…</button>`).join(''):'<p class="soon">Nothing found.</p>';
+   res.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{res.innerHTML='';showFather(+b.dataset.i)})}}
+ if(!FL||!FL.length){$('f-list').innerHTML='';$('f-text').innerHTML='<p class="soon">'+(FL?'fathers/index.json is empty. Run tools/build_fathers.py again.':'The fathers folder was not found. Upload it next to scriptorium.html.')+'</p>';return}
+ $('f-list').innerHTML=FL.map((f,i)=>`<button class="hit" data-i="${i}"><b>${f.title}</b><br><small>${f.author}</small></button>`).join('');
+ $('f-list').querySelectorAll('.hit').forEach(b=>b.onclick=()=>showFather(+b.dataset.i));
+ const k=FL.findIndex(f=>f.id===id);showFather(k<0?0:k)}
+async function showFather(i){const f=FL[i];$('f-text').innerHTML='<p class="soon">Loading…</p>';try{$('f-text').innerHTML=await getText('fathers/'+f.file)}catch{$('f-text').innerHTML='<p class="soon">This reading could not be loaded.</p>';return}
+ $('f-list').querySelectorAll('.hit').forEach((b,k)=>b.classList.toggle('on',k===i));scrollTo(0,0);try{history.replaceState(null,'','#fathers/'+f.id)}catch{}}

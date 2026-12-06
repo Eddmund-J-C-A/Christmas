@@ -46,7 +46,7 @@ advent:{
 },
 works:[
  {title:"The Holy Bible",sub:"King James Version",color:"#2a1c12",cover:"assets/img/kjv-cover.jpg",bible:true},
- {title:"Fathers of the Church",sub:"Older public-domain translations",color:"#12372a"},
+ {title:"Fathers of the Church",sub:"Christmas readings, public domain",color:"#12372a",fathers:true},
  {title:"Christmas Carols",sub:"Public-domain texts",color:"#1d3a8a"},
  {title:"The Nativity Gospels",sub:"Luke 1–2, Matthew 1–2",color:"#3b2a1e",open:"luke/1"},
  {title:"Writings of the Scribae",sub:"From the tabula folder",color:"#6b1425"},
